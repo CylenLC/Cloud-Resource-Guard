@@ -3,8 +3,6 @@ FROM python:3.12-slim-bookworm
 
 ARG CLOUD_GUARD_UID=10001
 ARG CLOUD_GUARD_GID=10001
-ARG UV_DEFAULT_INDEX=https://mirrors.aliyun.com/pypi/simple/
-ARG UV_HTTP_TIMEOUT=120
 
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
