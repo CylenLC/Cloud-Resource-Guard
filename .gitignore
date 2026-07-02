@@ -12,4 +12,4 @@ build/
 .env
 config.yaml
 credentials/
-
+secrets/

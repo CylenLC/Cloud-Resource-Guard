@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1.7
+
+ARG HERMES_IMAGE=nousresearch/hermes-agent:latest
+FROM ${HERMES_IMAGE}
+
+ARG CLOUD_GUARD_GID=10001
+
+USER root
+
+RUN groupadd --gid "${CLOUD_GUARD_GID}" cloud-guard-clients \
+    && usermod --append --groups cloud-guard-clients hermes \
+    && install -d -o hermes -g hermes -m 0750 /opt/research-operating-loop
+
+ENV CLOUD_GUARD_SOCKET=/run/cloud-guard/guard.sock
+
+USER hermes
+WORKDIR /opt/research-operating-loop

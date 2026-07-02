@@ -140,6 +140,60 @@ cloud_guard_ack_event
 
 ## 生产部署
 
+### Docker Compose（推荐）
+
+`compose.yaml` 运行两个隔离容器：
+
+```text
+cloud-guard  → 持有阿里云只读凭证、SQLite 和 Guard socket
+hermes       → 持有模型/飞书配置，只读挂载 Guard socket 和插件
+```
+
+准备本地文件：
+
+```bash
+cp config.example.yaml config.yaml
+mkdir -p secrets
+install -m 0600 /dev/null secrets/alibaba_cloud_access_key_id
+install -m 0600 /dev/null secrets/alibaba_cloud_access_key_secret
+```
+
+用编辑器分别写入两个 RAM 用户凭证文件。不要把凭证写进 `compose.yaml`、镜像或
+Git；`config.yaml` 和 `secrets/` 均被 Git 忽略。
+
+首次配置 Hermes：
+
+```bash
+docker compose build
+docker compose --profile setup run --rm hermes-setup
+docker compose run --rm hermes \
+  plugins enable cloud-resource-guard --no-allow-tool-override
+docker compose up -d
+```
+
+Hermes 的 DeepSeek、飞书 Gateway、会话、记忆和 cron 配置持久化在
+`hermes-data` volume。阿里云 secrets 只挂载到 `cloud-guard`，不会进入 Hermes。
+飞书使用出站长连接，因此 Compose 默认不映射宿主机端口。
+
+检查：
+
+```bash
+docker compose ps
+docker compose logs --tail=100 cloud-guard
+docker compose logs --tail=100 hermes
+docker compose exec hermes hermes plugins list --plain --no-bundled
+```
+
+配置日报与事件任务时使用 [Hermes cron 示例](deploy/hermes-cron.example.md)。
+生产环境应把 `HERMES_IMAGE` 固定到经过验证的版本或 digest，而不是长期跟随
+`latest`。
+
+Hermes 容器虽然无法读取宿主机文件和阿里云凭证，但只要启用 terminal，它仍可
+直接访问挂载的 Guard socket。生产配置应禁用不需要的 terminal、代码执行、
+浏览器和 SSH 工具，只启用 Cloud Guard、cron、memory 与飞书所需能力。
+
+### systemd
+
 1. 安装 Python 3.12 和 `uv`，执行 `uv sync --extra aliyun`。
 2. 创建 `cloud-guard` 与 `cloud-guard-clients` 系统组/用户。
 3. 将配置复制到 `/etc/cloud-guard/config.yaml`。

@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
@@ -44,6 +45,10 @@ def create_app(config: GuardConfig | None = None) -> FastAPI:
         nonlocal scheduler
         if not service.store.integrity_ok():
             raise RuntimeError("SQLite integrity check failed")
+        if guard_config.server.transport == "unix":
+            socket_path = Path(guard_config.server.unix_socket)
+            if socket_path.exists():
+                socket_path.chmod(0o660)
         scheduler = Scheduler(guard_config, service)
         scheduler.start()
         try:

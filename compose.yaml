@@ -1,0 +1,99 @@
+name: research-operating-loop
+
+services:
+  cloud-guard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        CLOUD_GUARD_UID: "${CLOUD_GUARD_UID:-10001}"
+        CLOUD_GUARD_GID: "${CLOUD_GUARD_GID:-10001}"
+    image: cloud-resource-guard:0.2.0
+    restart: unless-stopped
+    environment:
+      CLOUD_GUARD_CONFIG: /etc/cloud-guard/config.yaml
+      CREDENTIALS_DIRECTORY: /run/secrets
+    secrets:
+      - alibaba_cloud_access_key_id
+      - alibaba_cloud_access_key_secret
+    volumes:
+      - ./config.yaml:/etc/cloud-guard/config.yaml:ro
+      - cloud-guard-data:/var/lib/cloud-guard
+      - cloud-guard-run:/run/cloud-guard
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "cloud-guard", "state"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+
+  hermes:
+    build:
+      context: .
+      dockerfile: Dockerfile.hermes
+      args:
+        HERMES_IMAGE: "${HERMES_IMAGE:-nousresearch/hermes-agent:latest}"
+        CLOUD_GUARD_GID: "${CLOUD_GUARD_GID:-10001}"
+    image: research-operating-loop-hermes:local
+    restart: unless-stopped
+    command: gateway run
+    environment:
+      CLOUD_GUARD_SOCKET: /run/cloud-guard/guard.sock
+    volumes:
+      - hermes-data:/opt/data
+      - cloud-guard-run:/run/cloud-guard:ro
+      - ./.hermes/plugins/cloud-resource-guard:/opt/data/plugins/cloud-resource-guard:ro
+      - ./deploy/hermes-event-gate.py:/opt/data/scripts/cloud-guard-event-gate.py:ro
+    depends_on:
+      cloud-guard:
+        condition: service_healthy
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+
+  hermes-setup:
+    profiles: ["setup"]
+    build:
+      context: .
+      dockerfile: Dockerfile.hermes
+      args:
+        HERMES_IMAGE: "${HERMES_IMAGE:-nousresearch/hermes-agent:latest}"
+        CLOUD_GUARD_GID: "${CLOUD_GUARD_GID:-10001}"
+    image: research-operating-loop-hermes:local
+    command: setup
+    stdin_open: true
+    tty: true
+    volumes:
+      - hermes-data:/opt/data
+      - cloud-guard-run:/run/cloud-guard:ro
+      - ./.hermes/plugins/cloud-resource-guard:/opt/data/plugins/cloud-resource-guard:ro
+      - ./deploy/hermes-event-gate.py:/opt/data/scripts/cloud-guard-event-gate.py:ro
+
+volumes:
+  cloud-guard-data:
+  cloud-guard-run:
+  hermes-data:
+
+secrets:
+  alibaba_cloud_access_key_id:
+    file: ./secrets/alibaba_cloud_access_key_id
+  alibaba_cloud_access_key_secret:
+    file: ./secrets/alibaba_cloud_access_key_secret
