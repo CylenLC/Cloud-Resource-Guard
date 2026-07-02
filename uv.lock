@@ -67,6 +67,18 @@ wheels = [
 ]
 
 [[package]]
+name = "aliyun-python-sdk-sts"
+version = "3.1.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "aliyun-python-sdk-core" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/0c/64/65ad5261c2d65aac910c41a7aeee80643a6393024f838e28f52d48cddf4c/aliyun-python-sdk-sts-3.1.3.tar.gz", hash = "sha256:22fedb8bad13f966e711a1f4662eed7b9db33441bc05aa4b0f918aa01e09b967", size = 3633, upload-time = "2025-06-30T09:13:21.046Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/22/bb/9b35c987a807beaf4b9db10cbb06af80304a068ebbb99fc887f002d84076/aliyun_python_sdk_sts-3.1.3-py2.py3-none-any.whl", hash = "sha256:c3e0f2ba08bbef729e4d32d9fbc75ae11fac3ca9fec44622bb9eda1e236749a4", size = 7997, upload-time = "2025-06-30T09:13:20.013Z" },
+]
+
+[[package]]
 name = "annotated-doc"
 version = "0.0.4"
 source = { registry = "https://pypi.org/simple" }
@@ -309,6 +321,7 @@ aliyun = [
     { name = "aliyun-python-sdk-bssopenapi" },
     { name = "aliyun-python-sdk-core" },
     { name = "aliyun-python-sdk-ecs" },
+    { name = "aliyun-python-sdk-sts" },
     { name = "oss2" },
 ]
 dev = [
@@ -325,6 +338,7 @@ requires-dist = [
     { name = "aliyun-python-sdk-bssopenapi", marker = "extra == 'aliyun'", specifier = ">=2.0" },
     { name = "aliyun-python-sdk-core", marker = "extra == 'aliyun'", specifier = ">=2.16" },
     { name = "aliyun-python-sdk-ecs", marker = "extra == 'aliyun'", specifier = ">=4.24" },
+    { name = "aliyun-python-sdk-sts", marker = "extra == 'aliyun'", specifier = ">=3.1" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.14" },

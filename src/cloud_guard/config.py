@@ -69,6 +69,28 @@ class SchedulerConfig(BaseModel):
     collector_failure_threshold: int = 2
 
 
+class AliyunConfig(BaseModel):
+    credential_type: Literal["access_key", "sts", "ram_role_arn"] = "access_key"
+    role_arn: str | None = None
+    role_session_name: str = Field(
+        default="cloud-guard",
+        min_length=2,
+        max_length=64,
+        pattern=r"^[A-Za-z0-9.@_-]+$",
+    )
+    sts_region: str = "cn-hangzhou"
+    sts_duration_seconds: int = Field(default=3600, ge=900, le=43200)
+    refresh_before_expiry_seconds: int = Field(default=300, ge=60, le=1800)
+
+    @model_validator(mode="after")
+    def validate_role(self) -> AliyunConfig:
+        if self.credential_type == "ram_role_arn" and not self.role_arn:
+            raise ValueError("role_arn is required for ram_role_arn credentials")
+        if self.refresh_before_expiry_seconds >= self.sts_duration_seconds:
+            raise ValueError("refresh_before_expiry_seconds must be less than STS duration")
+        return self
+
+
 class StorageConfig(BaseModel):
     database_path: str = "/var/lib/cloud-guard/cloud-guard.db"
     backup_directory: str = "/var/lib/cloud-guard/backups"
@@ -87,6 +109,7 @@ class ServerConfig(BaseModel):
 class GuardConfig(BaseModel):
     environment: Literal["development", "production", "test"] = "development"
     collector: Literal["mock", "aliyun"] = "mock"
+    aliyun: AliyunConfig = Field(default_factory=AliyunConfig)
     account: AccountPolicy = Field(default_factory=AccountPolicy)
     oss: OssPolicy = Field(default_factory=OssPolicy)
     buckets: dict[str, ManagedBucket] = Field(default_factory=dict)
@@ -114,7 +137,7 @@ def load_config(path: str | Path | None = None) -> GuardConfig:
 def read_secret(name: str) -> str | None:
     """Read a secret from an environment variable or systemd credential file."""
     if value := os.environ.get(name):
-        return value
+        return value.strip()
     credentials_dir = os.environ.get("CREDENTIALS_DIRECTORY")
     if not credentials_dir:
         return None

@@ -10,7 +10,8 @@ MVP 是 Decision Authority，不是强制 Enforcement Gateway。调用方必须�
 ## 安全边界
 
 - 生产 API 只监听 Unix socket。
-- 阿里云 AccessKey 只从环境变量或 systemd credential 读取。
+- 阿里云引导 AccessKey 或临时 STS 三元组只从环境变量、Docker secret 或
+  systemd credential 读取。
 - `config.yaml` 仅保存资源标识、白名单和策略阈值。
 - RAM 策略只允许读取资源元数据，不允许读取对象内容或修改云资源。
 - 状态缺失、过期、矛盾或数据库异常时，准入不会返回 `ALLOW`。
@@ -22,10 +23,25 @@ MVP 是 Decision Authority，不是强制 Enforcement Gateway。调用方必须�
 ```text
 ALIBABA_CLOUD_ACCESS_KEY_ID
 ALIBABA_CLOUD_ACCESS_KEY_SECRET
+ALIBABA_CLOUD_SECURITY_TOKEN
 ```
 
 使用 systemd `LoadCredential=` 时，文件名使用上述名称的小写形式；程序会通过
 `CREDENTIALS_DIRECTORY` 自动读取。
+
+支持三种认证模式：
+
+```text
+access_key    直接使用 RAM 用户长期 AccessKey（兼容模式）
+sts           使用外部签发和轮换的临时 STS 三元组
+ram_role_arn  使用仅可 AssumeRole 的引导 AccessKey，自动获取并刷新 STS
+```
+
+校园服务器长期运行推荐 `ram_role_arn`。引导 RAM 用户只授予
+`sts:AssumeRole`；被扮演的 `cloud-guard-readonly` 角色才持有
+`deploy/ram-policy-readonly.json` 中的云资源只读权限。参考策略在
+`deploy/ram-policy-assume-role.json.example` 和
+`deploy/ram-role-trust-policy.json.example`。
 
 ## 本地开发
 
@@ -156,10 +172,14 @@ cp config.example.yaml config.yaml
 mkdir -p secrets
 install -m 0600 /dev/null secrets/alibaba_cloud_access_key_id
 install -m 0600 /dev/null secrets/alibaba_cloud_access_key_secret
+install -m 0600 /dev/null secrets/alibaba_cloud_security_token
 ```
 
-用编辑器分别写入两个 RAM 用户凭证文件。不要把凭证写进 `compose.yaml`、镜像或
-Git；`config.yaml` 和 `secrets/` 均被 Git 忽略。
+使用 `ram_role_arn` 时，前两个文件写入只具备 `sts:AssumeRole` 权限的引导
+RAM 用户凭证，Security Token 文件保持为空；服务会在 STS 到期前自动刷新。
+使用 `sts` 时，三个文件分别写入外部签发的临时 AccessKey ID、Secret 和
+Security Token，外部轮换器必须在令牌过期前更新它们。不要把凭证写进
+`compose.yaml`、镜像或 Git；`config.yaml` 和 `secrets/` 均被 Git 忽略。
 
 首次配置 Hermes：
 
@@ -197,8 +217,8 @@ Hermes 容器虽然无法读取宿主机文件和阿里云凭证，但只要启�
 1. 安装 Python 3.12 和 `uv`，执行 `uv sync --extra aliyun`。
 2. 创建 `cloud-guard` 与 `cloud-guard-clients` 系统组/用户。
 3. 将配置复制到 `/etc/cloud-guard/config.yaml`。
-4. 将阿里云两个秘密分别保存到 `/etc/cloud-guard/credentials/`，目录 `0700`、
-   文件 `0600`，归属 root。
+4. 将阿里云三个 credential 文件保存到 `/etc/cloud-guard/credentials/`，
+   目录 `0700`、文件 `0600`，归属 root；不使用静态 STS 时 token 文件为空。
 5. 安装 `deploy/cloud-guard.service` 和备份 timer。
 6. 将需要调用 SDK 的本机用户和 Hermes 运行用户加入 `cloud-guard-clients`。
 7. 先运行只读集成验证，再启用服务。

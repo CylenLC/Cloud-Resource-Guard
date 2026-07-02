@@ -1,6 +1,17 @@
 environment: production
 collector: aliyun
 
+aliyun:
+  # access_key: long-lived RAM user credentials
+  # sts: externally rotated temporary AccessKey ID/Secret/Security Token
+  # ram_role_arn: bootstrap RAM user assumes a role and refreshes STS automatically
+  credential_type: ram_role_arn
+  role_arn: acs:ram::replace-with-account-id:role/cloud-guard-readonly
+  role_session_name: cloud-guard
+  sts_region: cn-hangzhou
+  sts_duration_seconds: 3600
+  refresh_before_expiry_seconds: 300
+
 account:
   low_balance_cny: 10
   minimum_safe_balance_cny: 5
