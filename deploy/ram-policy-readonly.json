@@ -22,9 +22,9 @@
     {
       "Effect": "Allow",
       "Action": [
-        "bss:DescribeAcccount",
-        "bss:DescribeInstances",
-        "bss:FrDeductLogQueryRequest"
+        "bssapi:QueryAccountBalance",
+        "bssapi:QueryResourcePackageInstances",
+        "bssapi:QueryDPUtilizationDetail"
       ],
       "Resource": "*"
     }
