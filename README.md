@@ -174,6 +174,9 @@ mkdir -p secrets
 install -m 0600 /dev/null secrets/alibaba_cloud_access_key_id
 install -m 0600 /dev/null secrets/alibaba_cloud_access_key_secret
 install -m 0600 /dev/null secrets/alibaba_cloud_security_token
+chown root:10001 secrets secrets/*
+chmod 0750 secrets
+chmod 0440 secrets/*
 ```
 
 使用 `ram_role_arn` 时，前两个文件写入只具备 `sts:AssumeRole` 权限的引导
@@ -181,6 +184,8 @@ RAM 用户凭证，Security Token 文件保持为空；服务会在 STS 到期�
 使用 `sts` 时，三个文件分别写入外部签发的临时 AccessKey ID、Secret 和
 Security Token，外部轮换器必须在令牌过期前更新它们。不要把凭证写进
 `compose.yaml`、镜像或 Git；`config.yaml` 和 `secrets/` 均被 Git 忽略。
+默认容器组 GID 是 `10001`；如果通过 `CLOUD_GUARD_GID` 修改了它，上述 `chown`
+也必须使用相同 GID。这样宿主机 root 保留所有权，容器只能读取。
 
 首次配置 Hermes：
 
