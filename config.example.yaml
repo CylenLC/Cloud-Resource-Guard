@@ -1,0 +1,66 @@
+environment: production
+collector: aliyun
+
+account:
+  low_balance_cny: 10
+  minimum_safe_balance_cny: 5
+  ttl_seconds: 600
+  poll_seconds: 1800
+
+oss:
+  product_code: ossbag
+  # Set this when the account owns multiple matching packages.
+  resource_package_instance_id: null
+  expected_package_type_contains: Storage
+  soft_limit_ratio: 0.80
+  safety_buffer_ratio: 0.05
+  ttl_seconds: 900
+  poll_seconds: 3600
+  binary_capacity_units: true
+
+buckets:
+  primary-data:
+    name: replace-with-bucket-name
+    expected_region: cn-beijing
+    expected_storage_class: Standard
+    expected_redundancy: LRS
+
+ecs:
+  managed_instances:
+    gpu-main:
+      instance_id: replace-with-instance-id
+      region: cn-beijing
+      expected_gpu: true
+  ttl_seconds: 60
+  poll_seconds: 300
+  expiry_warning_days: 14
+  expiry_critical_days: 3
+
+reservations:
+  initial_ttl_seconds: 600
+  heartbeat_seconds: 60
+  maximum_lease_seconds: 86400
+
+scheduler:
+  timezone: Asia/Shanghai
+  daily_report_hour: 21
+  daily_report_minute: 0
+  persistent_alert_seconds: 21600
+  collector_failure_threshold: 2
+
+feishu:
+  enabled: false
+  allowed_chat_ids:
+    - replace-with-private-chat-id
+  command_prefix: /
+
+storage:
+  database_path: /var/lib/cloud-guard/cloud-guard.db
+  backup_directory: /var/lib/cloud-guard/backups
+  observation_retention_days: 90
+  audit_retention_days: 365
+  backup_retention_days: 7
+
+server:
+  transport: unix
+  unix_socket: /run/cloud-guard/guard.sock

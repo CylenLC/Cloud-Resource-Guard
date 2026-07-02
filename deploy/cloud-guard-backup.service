@@ -1,0 +1,14 @@
+[Unit]
+Description=Back up Cloud Resource Guard database
+
+[Service]
+Type=oneshot
+User=cloud-guard
+Group=cloud-guard-clients
+Environment=CLOUD_GUARD_CONFIG=/etc/cloud-guard/config.yaml
+ExecStart=/opt/cloud-resource-guard/.venv/bin/cloud-guard backup
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cloud-guard

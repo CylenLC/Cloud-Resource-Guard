@@ -1,0 +1,37 @@
+[Unit]
+Description=Cloud Resource Guard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+WatchdogSec=60
+User=cloud-guard
+Group=cloud-guard-clients
+WorkingDirectory=/opt/cloud-resource-guard
+Environment=CLOUD_GUARD_CONFIG=/etc/cloud-guard/config.yaml
+LoadCredential=alibaba_cloud_access_key_id:/etc/cloud-guard/credentials/alibaba_cloud_access_key_id
+LoadCredential=alibaba_cloud_access_key_secret:/etc/cloud-guard/credentials/alibaba_cloud_access_key_secret
+ExecStart=/opt/cloud-resource-guard/.venv/bin/cloud-guard serve
+Restart=on-failure
+RestartSec=5
+RuntimeDirectory=cloud-guard
+RuntimeDirectoryMode=0770
+StateDirectory=cloud-guard
+StateDirectoryMode=0700
+LogsDirectory=cloud-guard
+UMask=0007
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cloud-guard /run/cloud-guard
+CapabilityBoundingSet=
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

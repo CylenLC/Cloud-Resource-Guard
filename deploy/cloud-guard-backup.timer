@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Cloud Resource Guard database backup
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Asia/Shanghai
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target
+

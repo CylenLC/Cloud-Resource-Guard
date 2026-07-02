@@ -1,0 +1,32 @@
+{
+  "Version": "1",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "oss:ListBuckets",
+        "oss:GetBucketInfo",
+        "oss:GetBucketStat"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ecs:DescribeRegions",
+        "ecs:DescribeInstances",
+        "ecs:DescribeSnapshotLinks"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "bss:DescribeAcccount",
+        "bss:DescribeInstances",
+        "bss:FrDeductLogQueryRequest"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
