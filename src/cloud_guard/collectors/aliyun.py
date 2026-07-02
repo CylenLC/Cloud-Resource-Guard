@@ -136,7 +136,7 @@ class AliyunCollector:
                 name,
                 region="cn-hangzhou",
             )
-            info = initial.get_bucket_info().bucket
+            info = self._bucket_info(initial.get_bucket_info())
             region = str(info.location).removeprefix("oss-")
             bucket = oss2.Bucket(
                 auth,
@@ -422,6 +422,11 @@ class AliyunCollector:
             dict[str, Any],
             json.loads(client.do_action_with_exception(request)),
         )
+
+    @staticmethod
+    def _bucket_info(result: Any) -> Any:
+        """Normalize OSS SDK bucket-info results across supported versions."""
+        return getattr(result, "bucket", result)
 
     @staticmethod
     def _dependency_error() -> AliyunDependencyError:
