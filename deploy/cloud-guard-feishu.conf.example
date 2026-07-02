@@ -1,3 +1,0 @@
-[Service]
-LoadCredential=feishu_app_id:/etc/cloud-guard/credentials/feishu_app_id
-LoadCredential=feishu_app_secret:/etc/cloud-guard/credentials/feishu_app_secret

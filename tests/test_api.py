@@ -44,3 +44,25 @@ def test_health_is_ready(config) -> None:
         response = client.get("/health/ready")
         assert response.status_code == 200
         assert response.json() == {"status": "ready"}
+
+
+def test_event_delivery_lifecycle(config) -> None:
+    app = create_app(config)
+    event_id = app.state.guard.store.add_event(
+        "TEST_EVENT",
+        "test:event",
+        "WARNING",
+        {"message": "test"},
+    )
+
+    with TestClient(app) as client:
+        events = client.get("/v1/events")
+        assert events.status_code == 200
+        assert [event["event_id"] for event in events.json()] == [event_id]
+
+        acknowledged = client.post(f"/v1/events/{event_id}/ack")
+        assert acknowledged.status_code == 200
+        assert acknowledged.json()["status"] == "acknowledged"
+
+        assert client.get("/v1/events").json() == []
+        assert client.post(f"/v1/events/{event_id}/ack").status_code == 404

@@ -43,16 +43,9 @@ reservations:
 
 scheduler:
   timezone: Asia/Shanghai
-  daily_report_hour: 21
-  daily_report_minute: 0
-  persistent_alert_seconds: 21600
+  daily_maintenance_hour: 21
+  daily_maintenance_minute: 0
   collector_failure_threshold: 2
-
-feishu:
-  enabled: false
-  allowed_chat_ids:
-    - replace-with-private-chat-id
-  command_prefix: /
 
 storage:
   database_path: /var/lib/cloud-guard/cloud-guard.db

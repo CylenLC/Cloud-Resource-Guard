@@ -64,16 +64,9 @@ class ReservationPolicy(BaseModel):
 
 class SchedulerConfig(BaseModel):
     timezone: str = "Asia/Shanghai"
-    daily_report_hour: int = 21
-    daily_report_minute: int = 0
-    persistent_alert_seconds: int = 21600
+    daily_maintenance_hour: int = 21
+    daily_maintenance_minute: int = 0
     collector_failure_threshold: int = 2
-
-
-class FeishuConfig(BaseModel):
-    enabled: bool = False
-    allowed_chat_ids: list[str] = Field(default_factory=list)
-    command_prefix: str = "/"
 
 
 class StorageConfig(BaseModel):
@@ -100,7 +93,6 @@ class GuardConfig(BaseModel):
     ecs: EcsPolicy = Field(default_factory=EcsPolicy)
     reservations: ReservationPolicy = Field(default_factory=ReservationPolicy)
     scheduler: SchedulerConfig = Field(default_factory=SchedulerConfig)
-    feishu: FeishuConfig = Field(default_factory=FeishuConfig)
     storage: StorageConfig = Field(default_factory=StorageConfig)
     server: ServerConfig = Field(default_factory=ServerConfig)
 
