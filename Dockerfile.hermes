@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1.7
-
 ARG HERMES_IMAGE=nousresearch/hermes-agent:latest
 FROM ${HERMES_IMAGE}
 
