@@ -169,6 +169,7 @@ hermes       → 持有模型/飞书配置，只读挂载 Guard socket 和插件
 
 ```bash
 cp config.example.yaml config.yaml
+chmod 0644 config.yaml
 mkdir -p secrets
 install -m 0600 /dev/null secrets/alibaba_cloud_access_key_id
 install -m 0600 /dev/null secrets/alibaba_cloud_access_key_secret
