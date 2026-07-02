@@ -20,6 +20,7 @@ aliyun = [
   "aliyun-python-sdk-bssopenapi>=2.0",
   "aliyun-python-sdk-core>=2.16",
   "aliyun-python-sdk-ecs>=4.24",
+  "aliyun-python-sdk-sts>=3.1",
   "oss2>=2.19",
 ]
 dev = [
@@ -61,6 +62,7 @@ module = [
   "aliyunsdkbssopenapi.*",
   "aliyunsdkcore.*",
   "aliyunsdkecs.*",
+  "aliyunsdksts.*",
   "oss2.*",
 ]
 ignore_missing_imports = true

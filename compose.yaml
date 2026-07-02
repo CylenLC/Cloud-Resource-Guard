@@ -16,6 +16,7 @@ services:
     secrets:
       - alibaba_cloud_access_key_id
       - alibaba_cloud_access_key_secret
+      - alibaba_cloud_security_token
     volumes:
       - ./config.yaml:/etc/cloud-guard/config.yaml:ro
       - cloud-guard-data:/var/lib/cloud-guard
@@ -97,3 +98,5 @@ secrets:
     file: ./secrets/alibaba_cloud_access_key_id
   alibaba_cloud_access_key_secret:
     file: ./secrets/alibaba_cloud_access_key_secret
+  alibaba_cloud_security_token:
+    file: ./secrets/alibaba_cloud_security_token

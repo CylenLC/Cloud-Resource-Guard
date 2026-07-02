@@ -13,6 +13,7 @@ WorkingDirectory=/opt/cloud-resource-guard
 Environment=CLOUD_GUARD_CONFIG=/etc/cloud-guard/config.yaml
 LoadCredential=alibaba_cloud_access_key_id:/etc/cloud-guard/credentials/alibaba_cloud_access_key_id
 LoadCredential=alibaba_cloud_access_key_secret:/etc/cloud-guard/credentials/alibaba_cloud_access_key_secret
+LoadCredential=alibaba_cloud_security_token:/etc/cloud-guard/credentials/alibaba_cloud_security_token
 ExecStart=/opt/cloud-resource-guard/.venv/bin/cloud-guard serve
 Restart=on-failure
 RestartSec=5
