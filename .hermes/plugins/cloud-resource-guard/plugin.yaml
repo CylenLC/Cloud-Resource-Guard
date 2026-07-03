@@ -1,0 +1,9 @@
+name: cloud-resource-guard
+version: 0.2.0
+description: Query Cloud Resource Guard state, decisions, refreshes, and pending events.
+provides_tools:
+  - cloud_guard_state
+  - cloud_guard_refresh
+  - cloud_guard_check
+  - cloud_guard_events
+  - cloud_guard_ack_event

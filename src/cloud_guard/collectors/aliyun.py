@@ -8,20 +8,13 @@ from typing import Any, cast
 from zoneinfo import ZoneInfo
 
 from cloud_guard.collectors.base import BillingUsageSample
-from cloud_guard.config import GuardConfig, read_secret
+from cloud_guard.config import GuardConfig
+from cloud_guard.credentials import AlibabaCredentials, CredentialProvider
 from cloud_guard.models import ResourceState, ResourceType, utc_now
 
 
 class AliyunDependencyError(RuntimeError):
     pass
-
-
-def _credentials() -> tuple[str, str]:
-    access_key_id = read_secret("ALIBABA_CLOUD_ACCESS_KEY_ID")
-    access_key_secret = read_secret("ALIBABA_CLOUD_ACCESS_KEY_SECRET")
-    if not access_key_id or not access_key_secret:
-        raise RuntimeError("Alibaba Cloud credentials are not configured")
-    return access_key_id, access_key_secret
 
 
 def _amount_to_bytes(value: str | float, unit: str, binary: bool) -> int:
@@ -35,6 +28,7 @@ class AliyunCollector:
 
     def __init__(self, config: GuardConfig) -> None:
         self.config = config
+        self.credentials = CredentialProvider(config.aliyun)
 
     async def collect(self, resources: list[str] | None = None) -> list[ResourceState]:
         return await asyncio.to_thread(self._collect_sync, resources or ["all"])
@@ -102,7 +96,7 @@ class AliyunCollector:
         except ImportError as exc:
             raise self._dependency_error() from exc
 
-        access_key_id, access_key_secret = _credentials()
+        credentials = self.credentials.get()
         now = utc_now()
         package_request = QueryResourcePackageInstancesRequest()
         package_request.set_ProductCode(self.config.oss.product_code)
@@ -116,7 +110,7 @@ class AliyunCollector:
             self.config.oss.binary_capacity_units,
         )
 
-        auth = oss2.AuthV4(access_key_id, access_key_secret)
+        auth = self._oss_auth(oss2, credentials)
         service = oss2.Service(
             auth,
             "https://oss-cn-hangzhou.aliyuncs.com",
@@ -142,7 +136,7 @@ class AliyunCollector:
                 name,
                 region="cn-hangzhou",
             )
-            info = initial.get_bucket_info().bucket
+            info = self._bucket_info(initial.get_bucket_info())
             region = str(info.location).removeprefix("oss-")
             bucket = oss2.Bucket(
                 auth,
@@ -381,11 +375,30 @@ class AliyunCollector:
 
     def _client(self, region: str) -> Any:
         try:
+            from aliyunsdkcore.auth.credentials import StsTokenCredential
             from aliyunsdkcore.client import AcsClient
         except ImportError as exc:
             raise self._dependency_error() from exc
-        access_key_id, access_key_secret = _credentials()
-        return AcsClient(access_key_id, access_key_secret, region)
+        credentials = self.credentials.get()
+        if credentials.security_token:
+            credential = StsTokenCredential(
+                sts_access_key_id=credentials.access_key_id,
+                sts_access_key_secret=credentials.access_key_secret,
+                sts_token=credentials.security_token,
+            )
+            return AcsClient(region_id=region, credential=credential)
+        return AcsClient(credentials.access_key_id, credentials.access_key_secret, region)
+
+    @staticmethod
+    def _oss_auth(oss2: Any, credentials: AlibabaCredentials) -> Any:
+        if credentials.security_token:
+            return oss2.StsAuth(
+                credentials.access_key_id,
+                credentials.access_key_secret,
+                credentials.security_token,
+                auth_version="v4",
+            )
+        return oss2.AuthV4(credentials.access_key_id, credentials.access_key_secret)
 
     def _select_package(self, packages: list[dict[str, Any]]) -> dict[str, Any]:
         wanted_id = self.config.oss.resource_package_instance_id
@@ -409,6 +422,11 @@ class AliyunCollector:
             dict[str, Any],
             json.loads(client.do_action_with_exception(request)),
         )
+
+    @staticmethod
+    def _bucket_info(result: Any) -> Any:
+        """Normalize OSS SDK bucket-info results across supported versions."""
+        return getattr(result, "bucket", result)
 
     @staticmethod
     def _dependency_error() -> AliyunDependencyError:

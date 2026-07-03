@@ -561,12 +561,13 @@ class Store:
             for row in rows
         ]
 
-    def mark_event_notified(self, event_id: str) -> None:
+    def mark_event_notified(self, event_id: str) -> bool:
         with self.connect() as connection:
-            connection.execute(
-                "UPDATE events SET notified_at=? WHERE event_id=?",
+            cursor = connection.execute(
+                "UPDATE events SET notified_at=? WHERE event_id=? AND notified_at IS NULL",
                 (_iso(utc_now()), event_id),
             )
+        return cursor.rowcount == 1
 
     def prune(self, observation_days: int, audit_days: int) -> None:
         observation_cutoff = utc_now() - timedelta(days=observation_days)

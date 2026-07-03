@@ -1,6 +1,6 @@
 [project]
 name = "cloud-resource-guard"
-version = "0.1.0"
+version = "0.2.0"
 description = "Cloud resource state and admission service for Alibaba Cloud"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -20,9 +20,9 @@ aliyun = [
   "aliyun-python-sdk-bssopenapi>=2.0",
   "aliyun-python-sdk-core>=2.16",
   "aliyun-python-sdk-ecs>=4.24",
+  "aliyun-python-sdk-sts>=3.1",
   "oss2>=2.19",
 ]
-feishu = ["lark-oapi>=1.4"]
 dev = [
   "mypy>=1.14",
   "pytest>=8.3",
@@ -62,7 +62,7 @@ module = [
   "aliyunsdkbssopenapi.*",
   "aliyunsdkcore.*",
   "aliyunsdkecs.*",
-  "lark_oapi.*",
+  "aliyunsdksts.*",
   "oss2.*",
 ]
 ignore_missing_imports = true

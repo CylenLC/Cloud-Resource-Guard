@@ -1,6 +1,17 @@
 environment: production
 collector: aliyun
 
+aliyun:
+  # access_key: long-lived RAM user credentials
+  # sts: externally rotated temporary AccessKey ID/Secret/Security Token
+  # ram_role_arn: bootstrap RAM user assumes a role and refreshes STS automatically
+  credential_type: ram_role_arn
+  role_arn: acs:ram::replace-with-account-id:role/cloud-guard-readonly
+  role_session_name: cloud-guard
+  sts_region: cn-hangzhou
+  sts_duration_seconds: 3600
+  refresh_before_expiry_seconds: 300
+
 account:
   low_balance_cny: 10
   minimum_safe_balance_cny: 5
@@ -43,16 +54,9 @@ reservations:
 
 scheduler:
   timezone: Asia/Shanghai
-  daily_report_hour: 21
-  daily_report_minute: 0
-  persistent_alert_seconds: 21600
+  daily_maintenance_hour: 21
+  daily_maintenance_minute: 0
   collector_failure_threshold: 2
-
-feishu:
-  enabled: false
-  allowed_chat_ids:
-    - replace-with-private-chat-id
-  command_prefix: /
 
 storage:
   database_path: /var/lib/cloud-guard/cloud-guard.db
